@@ -1,4 +1,3 @@
-"""Execute the notebooks in order, updating embedded outputs and results."""
 import argparse
 from pathlib import Path
 
@@ -9,11 +8,11 @@ ROOT = Path(__file__).resolve().parent
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--kernel", default="python3")
+    parser = argparse.ArgumentParser(description="Последовательный запуск ноутбуков с обновлением результатов.")
+    parser.add_argument("--kernel", default="python3", help="Имя ядра Jupyter (по умолчанию python3)")
     args = parser.parse_args()
     for path in sorted((ROOT / "notebooks").glob("*.ipynb")):
-        print(f"Executing {path.name}...", flush=True)
+        print(f"Выполняется {path.name}...", flush=True)
         notebook = nbformat.read(path, as_version=4)
         nbformat.validate(notebook)
         NotebookClient(
@@ -21,7 +20,7 @@ def main():
             resources={"metadata": {"path": str(ROOT / "notebooks")}},
         ).execute()
         nbformat.write(notebook, path)
-        print(f"OK: {path.name}", flush=True)
+        print(f"Готово: {path.name}", flush=True)
 
 
 if __name__ == "__main__":

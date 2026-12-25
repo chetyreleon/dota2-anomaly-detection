@@ -1,20 +1,20 @@
-# Data
+# Данные
 
-`dota_dataset.csv` is the original snapshot supplied with the project: 760 player-match rows, 19 columns, 76 complete matches, two teams of five per match. The CSV has 37 missing rank tiers and no missing values in the other recorded fields.
+В файле `dota_dataset.csv` сохранена исходная выборка проекта. В ней 760 строк (по одной на игрока в матче), 19 столбцов и 76 полных матчей. В каждом матче участвуют две команды по пять игроков. В столбце `rank_tier` есть 37 пропусков. Остальные поля заполнены полностью.
 
-Source: OpenDota public API. The original collection queried `public_matches` in Explorer with `game_mode = 22`, `lobby_type = 7`, match duration 1500–3600 seconds, and average rank tier 51–72, then requested each match's player details. Some requests failed or were rate-limited. Rank tier is a categorical representation of medal/rank, not exact MMR; individual ranks can fall outside the match-average filter. The CSV does not retain the match-level query results, exact patch or retrieval timestamp, so those original filters cannot all be independently verified from this file.
+Источник данных — публичный API OpenDota. При сборе данных в Explorer запрашивали таблицу `public_matches` с фильтрами `game_mode = 22`, `lobby_type = 7`, длительность матча от 1500 до 3600 секунд и средний ранг от 51 до 72. Затем запрашивали статистику игроков каждого матча. Часть запросов завершилась ошибкой или попала под ограничение частоты запросов. Поле `rank_tier` обозначает категорию ранга (медаль). Точный MMR в нём отсутствует. Ранг отдельного игрока может выходить за пределы диапазона средних рангов матчей. В CSV нет результатов исходного запроса по матчам, точной версии игры и времени получения данных. Поэтому по этому файлу нельзя независимо проверить все исходные фильтры.
 
-| Fields | Meaning |
+| Поля | Значение |
 | --- | --- |
-| match_id, hero_id | Match and hero identifiers |
-| rank_tier, team_number | Recorded rank tier (may be missing), team |
-| kills, deaths, assists | End-of-match combat counters |
-| gold_per_min, xp_per_min | Economy/experience rates |
-| net_worth, gold_spent | Final net worth and spent gold |
-| hero_damage, tower_damage, hero_healing | Total damage and healing |
-| last_hits, denies | Last-hit and deny counts |
-| leaver_status, duration, win | Leaving status, match seconds, result |
+| match_id, hero_id | Идентификаторы матча и героя |
+| rank_tier, team_number | Ранг игрока (возможны пропуски) и номер команды |
+| kills, deaths, assists | Число убийств, смертей и содействий к концу матча |
+| gold_per_min, xp_per_min | Золото и опыт в минуту |
+| net_worth, gold_spent | Итоговая стоимость имущества и потраченное золото |
+| hero_damage, tower_damage, hero_healing | Суммарный урон по героям и башням, объём лечения героев |
+| last_hits, denies | Число добиваний вражеских и союзных существ |
+| leaver_status, duration, win | Статус выхода из игры, длительность матча в секундах, результат |
 
-The snapshot does not contain player account IDs, names, chat logs or verified sabotage labels; match IDs may still link back to publicly accessible match records. Do not equate any single statistic with intent. Review the provider's current data reuse terms and attribution requirements before any public redistribution. No new data license is asserted here.
+В выборке нет идентификаторов учётных записей, имён игроков, переписки и подтверждённых меток саботажа. По идентификаторам матчей можно найти общедоступные записи о них. По отдельному показателю нельзя судить о намерениях игрока. Перед публичным распространением проверьте действующие условия повторного использования данных и требования поставщика к указанию источника. Проект не устанавливает новую лицензию на данные.
 
-The original snapshot is kept immutable. New collections default to a different file.
+Исходный файл сохраняется без изменений. По умолчанию новые данные записываются в отдельный файл.

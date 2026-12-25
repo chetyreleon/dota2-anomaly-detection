@@ -1,4 +1,4 @@
-row_id,KNN,Negative KNN,Isolation Forest,Negative IF,LOF,Negative LOF,One-Class SVM,Negative SVM
+row_id,KNN,Направленный KNN,Изолирующий лес,Направленный IF,LOF,Направленный LOF,Одноклассовый SVM,Направленный SVM
 50,False,False,False,False,False,False,False,False
 51,False,False,False,False,False,False,False,False
 52,False,False,False,False,False,False,False,False

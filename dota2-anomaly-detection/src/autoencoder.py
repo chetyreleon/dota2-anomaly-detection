@@ -1,4 +1,3 @@
-"""PyTorch autoencoder and post-training reconstruction scores."""
 import numpy as np
 import pandas as pd
 import torch
@@ -9,7 +8,6 @@ from src.preprocessing import SEED, FEATURES, FEATURES_V2, engineer_features, sc
 
 
 class Autoencoder(nn.Module):
-    """Symmetric fully connected network with a three-dimensional bottleneck."""
     def __init__(self, input_dim, hidden_dim=6, latent_dim=3):
         super().__init__()
         self.encoder = nn.Sequential(
@@ -30,7 +28,6 @@ def as_tensor(x):
 
 
 def fit_autoencoder(x, optimizer_name="adam", epochs=2000):
-    """Full-batch training, CPU and fixed seed for a reproducible baseline."""
     torch.manual_seed(SEED)
     torch.set_num_threads(1)
     tensor = as_tensor(x)
@@ -40,7 +37,7 @@ def fit_autoencoder(x, optimizer_name="adam", epochs=2000):
     elif optimizer_name == "sgd":
         optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
     else:
-        raise ValueError(f"Unknown optimizer: {optimizer_name}")
+        raise ValueError(f"Неизвестный оптимизатор: {optimizer_name}")
     criterion = nn.MSELoss()
     history = []
     model.train()

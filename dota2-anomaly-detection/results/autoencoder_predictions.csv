@@ -1,4 +1,4 @@
-row_id,Autoencoder,Negative AE V1,Negative AE V2,Asymmetric AE
+row_id,Автоэнкодер,Направленный автоэнкодер V1,Направленный автоэнкодер V2,Асимметричный автоэнкодер
 50,False,False,False,False
 51,False,False,False,False
 52,False,False,False,False

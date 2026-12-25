@@ -1,8 +1,3 @@
-"""Optional OpenDota collection; the supplied snapshot is sufficient offline.
-
-Run from repository root: python -m src.collect_data --output data/new_dataset.csv
-This requests new matches, not the original historical sample.
-"""
 import argparse
 import os
 import time
@@ -52,10 +47,10 @@ def collect(limit, delay):
     with requests.Session() as session:
         payload = get_json(session, "explorer", {"sql": QUERY.format(limit=limit)}, delay=delay)
         if payload.get("err"):
-            raise RuntimeError(f"Explorer query failed: {payload['err']}")
+            raise RuntimeError(f"Ошибка запроса в Explorer: {payload['err']}")
         rows = payload.get("rows", [])
         if not rows:
-            raise RuntimeError("No matching public matches returned by the API.")
+            raise RuntimeError("API не вернул публичных матчей по заданным условиям.")
         for row in rows:
             match_id = row["match_id"]
             time.sleep(delay)
@@ -64,42 +59,41 @@ def collect(limit, delay):
                 if (match.get("game_mode") != 22 or match.get("lobby_type") != 7
                         or not 1500 <= (match.get("duration") or 0) <= 3600
                         or len(match.get("players", [])) != 10):
-                    raise ValueError("Match does not satisfy selection filters.")
+                    raise ValueError("Матч не соответствует условиям отбора.")
                 players = pd.DataFrame(match["players"])
                 players["match_id"] = match_id
                 players["duration"] = match["duration"]
                 players = players.reindex(columns=DATA_COLUMNS)
                 validate_dataset(players)
                 frames.append(players)
-                print(f"Collected {match_id}")
+                print(f"Получены данные матча {match_id}")
             except (requests.RequestException, ValueError, KeyError) as error:
                 failed.append(match_id)
-                # Avoid printing request URLs, which may contain the API key.
-                print(f"Skipped {match_id}: {type(error).__name__}")
+                print(f"Пропущен матч {match_id}: {type(error).__name__}")
                 if isinstance(error, requests.HTTPError) and error.response is not None and error.response.status_code == 429:
-                    print("Rate limit persists; stopping to preserve the retrieved sample.")
+                    print("Лимит запросов по-прежнему превышен. Сбор остановлен, полученные данные будут сохранены.")
                     break
     if not frames:
-        raise RuntimeError("No valid matches collected; no output written.")
+        raise RuntimeError("Подходящих матчей нет. Файл не создан.")
     df = pd.concat(frames, ignore_index=True)
     validate_dataset(df)
     return df, failed
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--limit", type=int, default=100)
-    parser.add_argument("--delay", type=float, default=1.5)
-    parser.add_argument("--output", type=Path, default=Path("data/new_dataset.csv"))
+    parser = argparse.ArgumentParser(description="Сбор статистики новых матчей через OpenDota.")
+    parser.add_argument("--limit", type=int, default=100, help="Максимальное число матчей (от 1 до 100)")
+    parser.add_argument("--delay", type=float, default=1.5, help="Задержка между запросами в секундах")
+    parser.add_argument("--output", type=Path, default=Path("data/new_dataset.csv"), help="Путь к новому CSV-файлу")
     args = parser.parse_args()
     if not 1 <= args.limit <= 100 or args.delay < 0:
-        parser.error("limit must be 1–100 and delay nonnegative")
+        parser.error("Значение limit должно быть от 1 до 100, а delay — неотрицательным")
     if args.output.exists():
-        parser.error("output already exists; choose a different path")
+        parser.error("Файл уже существует. Укажите другой путь")
     df, failed = collect(args.limit, args.delay)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(args.output, index=False)
-    print(f"Saved {len(df)} player rows; {len(failed)} attempted matches skipped.")
+    print(f"Сохранено строк с данными игроков: {len(df)}. Пропущено матчей: {len(failed)}.")
 
 
 if __name__ == "__main__":

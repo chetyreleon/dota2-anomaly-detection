@@ -1,4 +1,3 @@
-"""Match-level splitting, feature engineering and train-only scaling."""
 from pathlib import Path
 
 import numpy as np
@@ -30,26 +29,25 @@ FEATURES_V2 = [
 
 
 def validate_dataset(df):
-    """Reject incomplete matches and missing model inputs; rank may be unknown."""
     missing = set(DATA_COLUMNS) - set(df.columns)
     if missing:
-        raise ValueError(f"Missing columns: {sorted(missing)}")
+        raise ValueError(f"Отсутствуют столбцы: {sorted(missing)}")
     if df.empty or df[["match_id", "team_number"]].isna().any().any():
-        raise ValueError("Dataset must contain complete identified matches.")
+        raise ValueError("В наборе данных нужны полные матчи с идентификаторами.")
     needed = [c for c in DATA_COLUMNS if c != "rank_tier"]
     values = df[needed].apply(pd.to_numeric, errors="raise")
     if not np.isfinite(values.to_numpy(dtype=float)).all():
-        raise ValueError("Non-finite values in required columns.")
+        raise ValueError("В обязательных столбцах есть неконечные значения.")
     if (values < 0).any().any() or (values["duration"] <= 0).any():
-        raise ValueError("Invalid negative values or nonpositive duration.")
+        raise ValueError("Обнаружены отрицательные значения или неположительная длительность матча.")
     if not df["team_number"].isin([0, 1]).all():
-        raise ValueError("Expected teams 0 and 1.")
+        raise ValueError("Ожидаются команды 0 и 1.")
     if not df.groupby("match_id").size().eq(10).all():
-        raise ValueError("Each match must contain ten player rows.")
+        raise ValueError("В каждом матче должно быть десять строк с данными игроков.")
     if not df.groupby(["match_id", "team_number"]).size().eq(5).all():
-        raise ValueError("Each team must have five player rows.")
+        raise ValueError("В каждой команде должно быть пять строк с данными игроков.")
     if not df.groupby("match_id")["duration"].nunique().eq(1).all():
-        raise ValueError("Duration must be consistent within a match.")
+        raise ValueError("Длительность матча должна совпадать у всех его участников.")
 
 
 def load_dataset(path=ROOT / "data" / "dota_dataset.csv"):
@@ -60,7 +58,6 @@ def load_dataset(path=ROOT / "data" / "dota_dataset.csv"):
 
 
 def split_matches(df, test_size=0.2, seed=SEED):
-    """Split entire matches so teammates/opponents cannot cross partitions."""
     splitter = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
     train_idx, test_idx = next(splitter.split(df, groups=df["match_id"]))
     train, test = df.iloc[train_idx].copy(), df.iloc[test_idx].copy()
@@ -69,7 +66,6 @@ def split_matches(df, test_size=0.2, seed=SEED):
 
 
 def engineer_features(df):
-    """Compute post-match features relative to the player's own team."""
     result = df.copy()
     result["kda"] = (result["kills"] + result["assists"]) / result["deaths"].clip(lower=1)
     result["deaths_per_min"] = result["deaths"] / (result["duration"] / 60)
@@ -83,7 +79,6 @@ def engineer_features(df):
 
 
 def scale_features(train, test, features):
-    """Fit the scaler only on train; retain feature names and row indices."""
     scaler = StandardScaler()
     train_x = pd.DataFrame(scaler.fit_transform(train[features]), columns=features, index=train.index)
     test_x = pd.DataFrame(scaler.transform(test[features]), columns=features, index=test.index)
@@ -91,7 +86,6 @@ def scale_features(train, test, features):
 
 
 def negative_transform(scaled, high_is_bad=("deaths",)):
-    """Keep adverse deviations from the training mean, not negative numbers."""
     result = (-scaled).clip(lower=0)
     for feature in high_is_bad:
         result[feature] = scaled[feature].clip(lower=0)

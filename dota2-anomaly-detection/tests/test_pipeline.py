@@ -1,4 +1,3 @@
-"""Small regression and smoke tests; run python -m unittest discover -s tests."""
 import unittest
 
 import numpy as np

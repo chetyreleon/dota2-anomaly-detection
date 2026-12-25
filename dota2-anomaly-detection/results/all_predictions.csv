@@ -1,4 +1,4 @@
-row_id,KNN,Negative KNN,Isolation Forest,Negative IF,LOF,Negative LOF,One-Class SVM,Negative SVM,Autoencoder,Negative AE V1,Negative AE V2,Asymmetric AE,Rule-Based V1,Rule-Based V2
+row_id,KNN,Направленный KNN,Изолирующий лес,Направленный IF,LOF,Направленный LOF,Одноклассовый SVM,Направленный SVM,Автоэнкодер,Направленный автоэнкодер V1,Направленный автоэнкодер V2,Асимметричный автоэнкодер,Правило V1,Правило V2
 50,False,False,False,False,False,False,False,False,False,False,False,False,False,False
 51,False,False,False,False,False,False,False,False,False,False,False,False,False,False
 52,False,False,False,False,False,False,False,False,False,False,False,False,False,False
