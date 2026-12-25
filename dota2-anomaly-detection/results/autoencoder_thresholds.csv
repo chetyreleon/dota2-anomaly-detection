@@ -1,0 +1,5 @@
+,Threshold,Train anomalies,Test anomalies
+Autoencoder,0.3513166904449463,30,5
+Negative AE V1,0.07920161634683609,30,15
+Negative AE V2,0.20668666064739227,30,9
+Asymmetric AE,0.1034211590886116,30,10
